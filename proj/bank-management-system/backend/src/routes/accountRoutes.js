@@ -1,0 +1,12 @@
+const express = require('express');
+const { body, param } = require('express-validator');
+const controller = require('../controllers/accountController');
+const { authenticate, authorize } = require('../middleware/auth');
+const { validationMiddleware } = require('../middleware/error');
+const router = express.Router();
+router.use(authenticate);
+router.post('/', authorize('TELLER','ADMIN'), [body('customerId').isUUID(),body('accountType').isIn(['SAVINGS','CURRENT']),body('minimumBalance').optional().isFloat({min:0}),body('dailyLimit').optional().isFloat({gt:0}),validationMiddleware], controller.open);
+router.get('/', authorize('TELLER','ADMIN'), controller.list);
+router.get('/:id', param('id').isUUID(), validationMiddleware, controller.get);
+router.post('/:id/:status(freeze|close)', authorize('TELLER','ADMIN'), param('id').isUUID(),validationMiddleware, controller.changeStatus);
+module.exports=router;

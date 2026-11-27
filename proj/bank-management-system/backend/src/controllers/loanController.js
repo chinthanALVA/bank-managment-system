@@ -1,0 +1,6 @@
+const service=require('../services/loanService');const audit=require('../services/auditService');
+async function apply(req,res,next){try{const loan=await service.applyLoan(req.body);await audit.record({userId:req.user.id,action:'APPLY_LOAN',entityType:'LOAN',entityId:loan.id,ipAddress:req.ip,details:{principal:req.body.principal}});res.status(201).json({success:true,data:loan,error:null});}catch(e){next(e)}}
+async function list(req,res,next){try{res.json({success:true,data:await service.listLoans(),error:null})}catch(e){next(e)}}
+async function decide(req,res,next){try{const approved=req.params.decision==='approve';const loan=await service.decision(req.params.id,approved,req.user.id);await audit.record({userId:req.user.id,action:approved?'APPROVE_LOAN':'REJECT_LOAN',entityType:'LOAN',entityId:loan.id,ipAddress:req.ip});res.json({success:true,data:loan,error:null})}catch(e){next(e)}}
+async function repay(req,res,next){try{const payment=await service.repayLoan(req.params.id,req.body.amount);await audit.record({userId:req.user.id,action:'REPAY_LOAN',entityType:'LOAN',entityId:req.params.id,ipAddress:req.ip,details:{amount:req.body.amount}});res.status(201).json({success:true,data:payment,error:null})}catch(e){next(e)}}
+module.exports={apply,list,decide,repay};

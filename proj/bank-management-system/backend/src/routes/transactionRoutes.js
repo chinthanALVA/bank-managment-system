@@ -1,0 +1,15 @@
+const express=require('express');
+const {body,param}=require('express-validator');
+const controller=require('../controllers/transactionController');
+const statementController=require('../controllers/statementController');
+const {authenticate,authorize}=require('../middleware/auth');
+const {validationMiddleware}=require('../middleware/error');
+const router=express.Router();
+router.use(authenticate);
+const money=[body('amount').isFloat({gt:0}).toFloat()];
+router.post('/deposit',authorize('TELLER','ADMIN'),[body('accountId').isUUID(),...money,body('idempotencyKey').optional().isLength({max:100}),validationMiddleware],controller.deposit);
+router.post('/withdraw',authorize('TELLER','ADMIN'),[body('accountId').isUUID(),...money,body('idempotencyKey').optional().isLength({max:100}),validationMiddleware],controller.withdraw);
+router.post('/transfer',authorize('TELLER','CUSTOMER','ADMIN'),[body('fromAccountId').isUUID(),body('toAccountId').isUUID(),...money,body('idempotencyKey').optional().isLength({max:100}),validationMiddleware],controller.transfer);
+router.get('/accounts/:id/transactions',param('id').isUUID(),validationMiddleware,controller.statement);
+router.get('/accounts/:id/statements.csv',param('id').isUUID(),validationMiddleware,statementController.exportCsv);
+module.exports=router;

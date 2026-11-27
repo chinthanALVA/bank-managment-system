@@ -18,7 +18,7 @@ router.post('/register', [
   body('username').trim().isLength({ min: 3, max: 50 }).matches(/^[A-Za-z0-9_.-]+$/),
   body('email').isEmail().normalizeEmail(),
   body('password').isStrongPassword({ minLength: 10, minLowercase: 1, minUppercase: 1, minNumbers: 1, minSymbols: 1 }),
-  body('role').optional().isIn(['CUSTOMER', 'TELLER', 'ADMIN']),
+  body('role').not().exists().withMessage('Role is assigned automatically'),
   validationMiddleware
 ], controller.register);
 

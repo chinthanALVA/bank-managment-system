@@ -1,1 +1,47 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bank Login</title><link rel="stylesheet" href="../css/styles.css"></head><body><main class="login-wrap"><section class="card login-card"><h1>SecureBank</h1><p class="muted">Sign in to your banking portal</p><div id="message" class="alert" hidden></div><form id="loginForm"><label class="field">Username or email<input name="username" autocomplete="username" required></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit" data-label="Sign in">Sign in</button></form></section></main><script src="../js/api.js"></script><script src="../js/app.js"></script><script>loginForm.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.dataset.label='Sign in';setLoading(b,true);const f=new FormData(loginForm);try{const data=await BankApi.login(f.get('username'),f.get('password'));showMessage('#message','Login successful','success');location.href=data.user.role==='ADMIN'?'admin.html':'dashboard.html'}catch(err){showMessage('#message',err.message||'Login failed')}finally{setLoading(b,false)}})</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank Login</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <main class="login-wrap">
+    <section class="card login-card">
+      <h1>SecureBank</h1>
+      <p class="muted">Sign in to your banking portal</p>
+      <p class="muted">Seeded demo: <strong>alice</strong> / <strong>Password123!</strong></p>
+      <div id="message" class="alert" hidden></div>
+      <form id="loginForm">
+        <label class="field">Username or email
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label class="field">Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit" data-label="Sign in">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const loginForm = document.querySelector('#loginForm');
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      const form = new FormData(loginForm);
+      setLoading(button, true);
+      try {
+        const data = await BankApi.login(form.get('username'), form.get('password'));
+        location.href = data.user.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
+      } catch (error) {
+        showMessage('#message', error.message || 'Login failed');
+      } finally {
+        setLoading(button, false);
+      }
+    });
+  </script>
+</body>
+</html>

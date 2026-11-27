@@ -72,6 +72,8 @@ The seeded users all use password `Password123!`:
 
 Seed customer UUIDs and account IDs are returned by the database or API. Account numbers include `SAV100000000001` and `CUR100000000002`.
 
+To access the dashboard, serve the frontend locally and sign in at `frontend/pages/login.html` with one of the seeded demo accounts above. The backend sets a session cookie after successful authentication.
+
 ## API endpoints
 
 All responses use:

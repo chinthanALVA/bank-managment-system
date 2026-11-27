@@ -4,17 +4,13 @@ const db = require('../config/database');
 const env = require('../config/env');
 const { AppError } = require('../utils/errors');
 
-async function register({ username, email, password, role = 'CUSTOMER' }) {
-  if (!['CUSTOMER', 'TELLER', 'ADMIN'].includes(role)) {
-    throw new AppError('Invalid role', 400, 'VALIDATION_ERROR');
-  }
-
+async function register({ username, email, password }) {
   const passwordHash = await bcrypt.hash(password, 12);
   const result = await db.query(
     `INSERT INTO users (username, email, password_hash, role)
      VALUES ($1, $2, $3, $4)
      RETURNING id, username, email, role, created_at`,
-    [username, email.toLowerCase(), passwordHash, role]
+    [username, email.toLowerCase(), passwordHash, 'CUSTOMER']
   );
   return result.rows[0];
 }
